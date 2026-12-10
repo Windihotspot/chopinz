@@ -5,8 +5,13 @@ import logo from "./assets/logo.png";
 import { sellers, money } from "./data/catalog";
 import { useCart } from "./composables/cart";
 import CartDrawer from "./components/CartDrawer.vue";
-const route = useRoute(),
-  marketplace = computed(() => !["auth", "seller"].includes(route.meta.layout));
+
+const route = useRoute();
+
+const marketplace = computed(() => {
+  return route.meta.layout === "marketplace";
+});
+
 const { open, count, total, toast, message } = useCart();
 </script>
 <template>
