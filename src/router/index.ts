@@ -1,0 +1,29 @@
+import {createRouter,createWebHistory} from 'vue-router'
+import {supabase} from '@/services/supabase'
+const auth={layout:'auth',guestOnly:true};const seller={layout:'seller',requiresAuth:true}
+const router=createRouter({history:createWebHistory(import.meta.env.BASE_URL),routes:[
+{path:'/',alias:'/register',name:'register',component:()=>import('@/pages/auth/Register.vue'),meta:{...auth,title:'Create an account'}},
+{path:'/seller/register',name:'seller-register',redirect:{name:'register',query:{type:'seller'}}},
+{path:'/login',name:'login',component:()=>import('@/pages/auth/Login.vue'),meta:auth},
+{path:'/seller/login',redirect:{name:'login',query:{type:'seller'}}},
+{path:'/seller',component:()=>import('@/layouts/SellerLayout.vue'),meta:seller,children:[
+{path:'',redirect:'/seller/businesses'},
+{path:'businesses',name:'seller-businesses',component:()=>import('@/pages/seller/MyBusinesses.vue')},
+{path:'onboarding/:businessId?',name:'seller-onboarding',component:()=>import('@/pages/seller/onboarding/BusinessOnboarding.vue')},
+{path:':businessId/dashboard',name:'seller-dashboard',component:()=>import('@/pages/seller/Dashboard.vue')},
+{path:':businessId/locations',component:()=>import('@/pages/seller/Locations.vue')},
+{path:':businessId/bank-accounts',component:()=>import('@/pages/seller/BankAccounts.vue')},
+{path:':businessId/settings',component:()=>import('@/pages/seller/Settings.vue')},
+{path:':businessId/team',component:()=>import('@/pages/seller/Team.vue')},
+{path:':businessId/verification',component:()=>import('@/pages/seller/onboarding/VerificationStatus.vue')},
+{path:'onboarding/:businessId/status',redirect:to=>`/seller/${to.params.businessId}/verification`}
+]},
+{path:'/home',name:'home',component:()=>import('@/pages/Home.vue')},
+{path:'/store',redirect:'/home'},
+{path:'/store/:seller',name:'store',component:()=>import('@/pages/Store.vue')},
+{path:'/store/:seller/product/:id',name:'product',component:()=>import('@/pages/Product.vue')},
+{path:'/checkout',name:'checkout',component:()=>import('@/pages/Checkout.vue')},
+{path:'/result',name:'result',component:()=>import('@/pages/Result.vue')},
+{path:'/:pathMatch(.*)*',redirect:'/'}],scrollBehavior:()=>({top:0})})
+router.beforeEach(async to=>{if(!to.meta.requiresAuth&&!to.meta.guestOnly)return true;const {data,error}=await supabase.auth.getSession();const session=error?null:data.session;if(to.meta.requiresAuth&&!session)return {name:'login',query:{type:'seller'}};if(to.meta.guestOnly&&session)return to.query.type==='seller'?'/seller/businesses':'/home';return true})
+export default router
