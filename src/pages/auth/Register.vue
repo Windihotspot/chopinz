@@ -1,12 +1,5 @@
-
 <script setup lang="ts">
-import {
-  ref,
-  reactive,
-  computed,
-  onMounted,
-  onUnmounted
-} from 'vue'
+import { ref, reactive, computed, onMounted, onUnmounted } from 'vue'
 
 import { useRoute, useRouter } from 'vue-router'
 import axios from 'axios'
@@ -35,11 +28,9 @@ const direction = ref('forward')
 const activeSlide = ref(0)
 
 const form = reactive({
-  account_type: (
-    route.query.type === 'seller'
-      ? 'seller'
-      : 'customer'
-  ) as AccountType,
+  account_type: (route.meta.accountType === 'seller' || route.query.type === 'seller'
+    ? 'seller'
+    : 'customer') as AccountType,
 
   full_name: '',
   email: '',
@@ -53,15 +44,13 @@ const accountTypes = [
   {
     value: 'customer' as AccountType,
     title: 'Shop on Chopinz',
-    description:
-      'Discover your favourite stores and shop everyday essentials.',
+    description: 'Discover your favourite stores and shop everyday essentials.',
     icon: 'fa-solid fa-bag-shopping'
   },
   {
     value: 'seller' as AccountType,
     title: 'Sell on Chopinz',
-    description:
-      'Bring your business online and reach more customers.',
+    description: 'Bring your business online and reach more customers.',
     icon: 'fa-solid fa-store'
   }
 ]
@@ -75,8 +64,7 @@ const slides = [
 
     title: 'Everything you love, closer to you.',
 
-    description:
-      'Discover local stores, fresh groceries and everyday essentials in one place.'
+    description: 'Discover local stores, fresh groceries and everyday essentials in one place.'
   },
   {
     image:
@@ -86,8 +74,7 @@ const slides = [
 
     title: 'Your favourite flavours. Delivered.',
 
-    description:
-      'Explore restaurants and local businesses from the comfort of your home.'
+    description: 'Explore restaurants and local businesses from the comfort of your home.'
   },
   {
     image:
@@ -97,14 +84,11 @@ const slides = [
 
     title: 'Big opportunities for local businesses.',
 
-    description:
-      'Connect with more customers and take your business to the next level.'
+    description: 'Connect with more customers and take your business to the next level.'
   }
 ]
 
-const currentSlide = computed(
-  () => slides[activeSlide.value]
-)
+const currentSlide = computed(() => slides[activeSlide.value])
 
 const stepContent = computed(() => {
   switch (currentStep.value) {
@@ -123,15 +107,13 @@ const stepContent = computed(() => {
     case 3:
       return {
         title: 'How can we reach you?',
-        subtitle:
-          'Enter your contact information to continue.'
+        subtitle: 'Enter your contact information to continue.'
       }
 
     default:
       return {
         title: 'Secure your account.',
-        subtitle:
-          'Create a password to keep your account safe.'
+        subtitle: 'Create a password to keep your account safe.'
       }
   }
 })
@@ -155,9 +137,7 @@ const passwordRules = computed(() => [
   }
 ])
 
-const passwordStrength = computed(() =>
-  passwordRules.value.filter(rule => rule.passed).length
-)
+const passwordStrength = computed(() => passwordRules.value.filter((rule) => rule.passed).length)
 
 const strengthLabel = computed(() => {
   if (!form.password) return ''
@@ -174,11 +154,7 @@ const strengthColor = computed(() => {
   return '#00B52D'
 })
 
-const validEmail = computed(() =>
-  /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(
-    form.email.trim()
-  )
-)
+const validEmail = computed(() => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim()))
 
 const validPhone = computed(() => {
   if (!form.phone.trim()) return true
@@ -203,9 +179,7 @@ const canContinue = computed(() => {
 
     case 4:
       return (
-        form.password.length >= 8 &&
-        form.password === form.confirm_password &&
-        form.accepted_terms
+        form.password.length >= 8 && form.password === form.confirm_password && form.accepted_terms
       )
 
     default:
@@ -214,16 +188,11 @@ const canContinue = computed(() => {
 })
 
 const transitionName = computed(() =>
-  direction.value === 'forward'
-    ? 'step-forward'
-    : 'step-backward'
+  direction.value === 'forward' ? 'step-forward' : 'step-backward'
 )
 
 const loginRoute = computed(() => ({
-  path: '/login',
-  query: {
-    type: form.account_type
-  }
+  name: form.account_type === 'seller' ? 'seller-login' : 'login'
 }))
 
 let slideTimer: ReturnType<typeof setInterval> | undefined
@@ -320,34 +289,18 @@ async function registerAccount() {
 
     registered.value = true
 
-    successMessage.value =
-      'Your Chopinz account has been created successfully.'
+    successMessage.value = 'Your Chopinz account has been created successfully.'
 
-    // Registration does not return a Supabase session.
-    // Sign the user in after account creation.
-    try {
-      await AuthService.login({
-        email,
-        password
-      })
-    } catch {
-      errorMessage.value =
-        'Your account has been created, but automatic sign-in was unsuccessful. Please sign in manually.'
-
-      return
-    }
-
-    if (form.account_type === 'seller') {
-      await router.replace('/seller/onboarding')
-    } else {
-      await router.replace('/')
-    }
-
+    await router.replace({
+      name: form.account_type === 'seller' ? 'seller-login' : 'login',
+      query: {
+        registered: 'true'
+      }
+    })
   } catch (error) {
     errorMessage.value = registered.value
       ? 'Your account has been created. Please continue to sign in.'
       : getErrorMessage(error)
-
   } finally {
     loading.value = false
 
@@ -357,18 +310,14 @@ async function registerAccount() {
     }
   }
 }
-
 onMounted(() => {
   AOS.refresh()
 
-  const reducedMotion = window.matchMedia(
-    '(prefers-reduced-motion: reduce)'
-  ).matches
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
   if (!reducedMotion) {
     slideTimer = setInterval(() => {
-      activeSlide.value =
-        (activeSlide.value + 1) % slides.length
+      activeSlide.value = (activeSlide.value + 1) % slides.length
     }, 6500)
   }
 })
@@ -382,17 +331,10 @@ onUnmounted(() => {
 
 <template>
   <div class="register-layout">
-
     <!-- Desktop promotional panel -->
     <aside class="promo-panel">
-
       <Transition name="image-fade" mode="out-in">
-        <img
-          :key="currentSlide.image"
-          :src="currentSlide.image"
-          alt=""
-          class="promo-image"
-        />
+        <img :key="currentSlide.image" :src="currentSlide.image" alt="" class="promo-image" />
       </Transition>
 
       <div class="promo-overlay"></div>
@@ -400,11 +342,7 @@ onUnmounted(() => {
       <!-- Logo cutout -->
       <div class="brand-cutout">
         <router-link to="/">
-          <img
-            :src="logo"
-            alt="Chopinz"
-            class="brand-logo"
-          />
+          <img :src="logo" alt="Chopinz" class="brand-logo" />
         </router-link>
       </div>
 
@@ -419,18 +357,14 @@ onUnmounted(() => {
           class="slide-track"
           @click="changeSlide(index)"
         >
-          <span
-            :class="{ active: activeSlide === index }"
-          ></span>
+          <span :class="{ active: activeSlide === index }"></span>
         </button>
       </div>
 
       <!-- Promotional text -->
       <div class="promo-content">
-
         <Transition name="promo-text" mode="out-in">
           <div :key="activeSlide">
-
             <div class="promo-label">
               <span></span>
               {{ currentSlide.label }}
@@ -443,36 +377,24 @@ onUnmounted(() => {
             <p>
               {{ currentSlide.description }}
             </p>
-
           </div>
         </Transition>
 
         <div class="promo-footer">
-          <span>
-            © Chopinz {{ new Date().getFullYear() }}
-          </span>
+          <span> © Chopinz {{ new Date().getFullYear() }} </span>
 
-          <router-link to="/help">
-            Help Centre
-          </router-link>
+          <router-link to="/help"> Help Centre </router-link>
 
-          <router-link to="/terms">
-            Terms of Service
-          </router-link>
+          <router-link to="/terms"> Terms of Service </router-link>
         </div>
-
       </div>
-
     </aside>
 
     <!-- Registration content -->
     <main class="registration-panel">
-
       <!-- Header -->
       <header class="registration-header">
-
         <div class="header-left">
-
           <button
             type="button"
             class="back-button"
@@ -480,23 +402,14 @@ onUnmounted(() => {
             :aria-label="currentStep === 1 ? 'Close' : 'Go back'"
             @click="previousStep"
           >
-            <i
-              :class="
-                currentStep === 1
-                  ? 'fa-solid fa-xmark'
-                  : 'fa-solid fa-arrow-left'
-              "
-            ></i>
+            <i :class="currentStep === 1 ? 'fa-solid fa-xmark' : 'fa-solid fa-arrow-left'"></i>
           </button>
 
           <div class="header-title">
             Get started
 
-            <span class="desktop-step">
-              · {{ currentStep }} of {{ totalSteps }}
-            </span>
+            <span class="desktop-step"> · {{ currentStep }} of {{ totalSteps }} </span>
           </div>
-
         </div>
 
         <!-- Segmented progress -->
@@ -508,11 +421,7 @@ onUnmounted(() => {
           :aria-valuemin="1"
           :aria-valuemax="totalSteps"
         >
-          <div
-            v-for="step in totalSteps"
-            :key="step"
-            class="step-track"
-          >
+          <div v-for="step in totalSteps" :key="step" class="step-track">
             <span
               :class="{
                 completed: step < currentStep,
@@ -526,37 +435,22 @@ onUnmounted(() => {
           <i class="fa-solid fa-globe"></i>
           English (NG)
         </div>
-
       </header>
 
       <!-- Main form -->
       <div class="registration-body">
-
-        <div
-          class="form-container"
-          data-aos="fade-up"
-          data-aos-duration="600"
-        >
-
+        <div class="form-container" data-aos="fade-up" data-aos-duration="600">
           <!-- Mobile logo -->
           <router-link to="/" class="mobile-brand">
             <img :src="logo" alt="Chopinz" />
           </router-link>
 
           <form @submit.prevent="nextStep">
-
-            <Transition
-              :name="transitionName"
-              mode="out-in"
-            >
+            <Transition :name="transitionName" mode="out-in">
               <div :key="currentStep">
-
                 <!-- Step heading -->
                 <div class="step-heading">
-
-                  <div class="step-eyebrow">
-                    STEP {{ currentStep }} OF {{ totalSteps }}
-                  </div>
+                  <div class="step-eyebrow">STEP {{ currentStep }} OF {{ totalSteps }}</div>
 
                   <h2>
                     {{ stepContent.title }}
@@ -565,30 +459,21 @@ onUnmounted(() => {
                   <p>
                     {{ stepContent.subtitle }}
                   </p>
-
                 </div>
 
                 <!-- STEP 1: Account type -->
-                <div
-                  v-if="currentStep === 1"
-                  class="account-options"
-                >
-
+                <div v-if="currentStep === 1" class="account-options">
                   <button
                     v-for="account in accountTypes"
                     :key="account.value"
                     type="button"
                     class="account-option"
                     :class="{
-                      selected:
-                        form.account_type === account.value
+                      selected: form.account_type === account.value
                     }"
-                    :aria-pressed="
-                      form.account_type === account.value
-                    "
+                    :aria-pressed="form.account_type === account.value"
                     @click="form.account_type = account.value"
                   >
-
                     <div class="account-icon">
                       <i :class="account.icon"></i>
                     </div>
@@ -599,38 +484,23 @@ onUnmounted(() => {
                     </div>
 
                     <div class="account-radio">
-                      <i
-                        v-if="
-                          form.account_type === account.value
-                        "
-                        class="fa-solid fa-check"
-                      ></i>
+                      <i v-if="form.account_type === account.value" class="fa-solid fa-check"></i>
                     </div>
-
                   </button>
 
                   <div class="information-note">
                     <i class="fa-solid fa-circle-info"></i>
 
                     <p>
-                      One Chopinz account lets you shop
-                      and manage businesses whenever
-                      you're ready.
+                      One Chopinz account lets you shop and manage businesses whenever you're ready.
                     </p>
                   </div>
-
                 </div>
 
                 <!-- STEP 2: Personal information -->
-                <div
-                  v-else-if="currentStep === 2"
-                  class="fields"
-                >
-
+                <div v-else-if="currentStep === 2" class="fields">
                   <div class="field-group">
-                    <label for="full-name">
-                      Full name
-                    </label>
+                    <label for="full-name"> Full name </label>
 
                     <div class="input-wrapper">
                       <i class="fa-regular fa-user"></i>
@@ -646,23 +516,14 @@ onUnmounted(() => {
                       />
                     </div>
 
-                    <small>
-                      Enter your first and last name.
-                    </small>
+                    <small> Enter your first and last name. </small>
                   </div>
-
                 </div>
 
                 <!-- STEP 3: Contact information -->
-                <div
-                  v-else-if="currentStep === 3"
-                  class="fields"
-                >
-
+                <div v-else-if="currentStep === 3" class="fields">
                   <div class="field-group">
-                    <label for="email">
-                      Email address
-                    </label>
+                    <label for="email"> Email address </label>
 
                     <div class="input-wrapper">
                       <i class="fa-regular fa-envelope"></i>
@@ -677,21 +538,15 @@ onUnmounted(() => {
                       />
                     </div>
 
-                    <small
-                      v-if="form.email && !validEmail"
-                      class="validation-error"
-                    >
+                    <small v-if="form.email && !validEmail" class="validation-error">
                       Please enter a valid email address.
                     </small>
                   </div>
 
                   <div class="field-group">
-
                     <label for="phone">
                       Phone number
-                      <span class="optional">
-                        (Optional)
-                      </span>
+                      <span class="optional"> (Optional) </span>
                     </label>
 
                     <div class="input-wrapper">
@@ -707,28 +562,18 @@ onUnmounted(() => {
                       />
                     </div>
 
-                    <small
-                      v-if="!validPhone"
-                      class="validation-error"
-                    >
+                    <small v-if="!validPhone" class="validation-error">
                       Please enter a valid phone number.
                     </small>
 
-                    <small v-else>
-                      Include your country dialling code.
-                    </small>
-
+                    <small v-else> Include your country dialling code. </small>
                   </div>
-
                 </div>
 
                 <!-- STEP 4: Password -->
                 <div v-else class="fields">
-
                   <div class="field-group">
-                    <label for="password">
-                      Password
-                    </label>
+                    <label for="password"> Password </label>
 
                     <div class="input-wrapper">
                       <i class="fa-solid fa-lock"></i>
@@ -736,9 +581,7 @@ onUnmounted(() => {
                       <input
                         id="password"
                         v-model="form.password"
-                        :type="
-                          showPassword ? 'text' : 'password'
-                        "
+                        :type="showPassword ? 'text' : 'password'"
                         placeholder="Create a password"
                         autocomplete="new-password"
                         minlength="8"
@@ -749,41 +592,24 @@ onUnmounted(() => {
                       <button
                         type="button"
                         class="password-toggle"
-                        :aria-label="
-                          showPassword
-                            ? 'Hide password'
-                            : 'Show password'
-                        "
-                        @click="
-                          showPassword = !showPassword
-                        "
+                        :aria-label="showPassword ? 'Hide password' : 'Show password'"
+                        @click="showPassword = !showPassword"
                       >
                         <i
-                          :class="
-                            showPassword
-                              ? 'fa-regular fa-eye-slash'
-                              : 'fa-regular fa-eye'
-                          "
+                          :class="showPassword ? 'fa-regular fa-eye-slash' : 'fa-regular fa-eye'"
                         ></i>
                       </button>
                     </div>
                   </div>
 
                   <!-- Password strength -->
-                  <div
-                    v-if="form.password"
-                    class="password-strength"
-                  >
-
+                  <div v-if="form.password" class="password-strength">
                     <div class="strength-bars">
                       <span
                         v-for="n in 4"
                         :key="n"
                         :style="{
-                          backgroundColor:
-                            n <= passwordStrength
-                              ? strengthColor
-                              : '#e9eeeb'
+                          backgroundColor: n <= passwordStrength ? strengthColor : '#e9eeeb'
                         }"
                       ></span>
                     </div>
@@ -791,46 +617,30 @@ onUnmounted(() => {
                     <div class="strength-caption">
                       Password strength
 
-                      <strong
-                        :style="{ color: strengthColor }"
-                      >
+                      <strong :style="{ color: strengthColor }">
                         {{ strengthLabel }}
                       </strong>
                     </div>
-
                   </div>
 
                   <div class="password-rules">
-
                     <div
                       v-for="(rule, index) in passwordRules"
                       :key="rule.label"
                       :class="{ passed: rule.passed }"
                     >
                       <i
-                        :class="
-                          rule.passed
-                            ? 'fa-solid fa-circle-check'
-                            : 'fa-regular fa-circle'
-                        "
+                        :class="rule.passed ? 'fa-solid fa-circle-check' : 'fa-regular fa-circle'"
                       ></i>
 
                       {{ rule.label }}
 
-                      <span
-                        v-if="index > 0 && !rule.passed"
-                        class="optional"
-                      >
-                        (recommended)
-                      </span>
+                      <span v-if="index > 0 && !rule.passed" class="optional"> (recommended) </span>
                     </div>
-
                   </div>
 
                   <div class="field-group">
-                    <label for="confirm-password">
-                      Confirm password
-                    </label>
+                    <label for="confirm-password"> Confirm password </label>
 
                     <div class="input-wrapper">
                       <i class="fa-solid fa-shield-halved"></i>
@@ -838,11 +648,7 @@ onUnmounted(() => {
                       <input
                         id="confirm-password"
                         v-model="form.confirm_password"
-                        :type="
-                          showConfirmPassword
-                            ? 'text'
-                            : 'password'
-                        "
+                        :type="showConfirmPassword ? 'text' : 'password'"
                         placeholder="Repeat your password"
                         autocomplete="new-password"
                         :disabled="registered"
@@ -857,27 +663,18 @@ onUnmounted(() => {
                             ? 'Hide confirmation password'
                             : 'Show confirmation password'
                         "
-                        @click="
-                          showConfirmPassword =
-                            !showConfirmPassword
-                        "
+                        @click="showConfirmPassword = !showConfirmPassword"
                       >
                         <i
                           :class="
-                            showConfirmPassword
-                              ? 'fa-regular fa-eye-slash'
-                              : 'fa-regular fa-eye'
+                            showConfirmPassword ? 'fa-regular fa-eye-slash' : 'fa-regular fa-eye'
                           "
                         ></i>
                       </button>
-
                     </div>
 
                     <small
-                      v-if="
-                        form.confirm_password &&
-                        form.password !== form.confirm_password
-                      "
+                      v-if="form.confirm_password && form.password !== form.confirm_password"
                       class="validation-error"
                     >
                       Passwords do not match.
@@ -885,37 +682,19 @@ onUnmounted(() => {
                   </div>
 
                   <label class="terms-checkbox">
-
-                    <input
-                      v-model="form.accepted_terms"
-                      type="checkbox"
-                      :disabled="registered"
-                    />
+                    <input v-model="form.accepted_terms" type="checkbox" :disabled="registered" />
 
                     <span>
                       I agree to Chopinz's
 
-                      <router-link
-                        to="/terms"
-                        target="_blank"
-                      >
-                        Terms of Use
-                      </router-link>
+                      <router-link to="/terms" target="_blank"> Terms of Use </router-link>
 
                       and
 
-                      <router-link
-                        to="/privacy"
-                        target="_blank"
-                      >
-                        Privacy Policy
-                      </router-link>.
+                      <router-link to="/privacy" target="_blank"> Privacy Policy </router-link>.
                     </span>
-
                   </label>
-
                 </div>
-
               </div>
             </Transition>
 
@@ -951,81 +730,49 @@ onUnmounted(() => {
               :disabled="!canContinue"
               :aria-busy="loading"
             >
-
               <template v-if="loading">
-                <v-progress-circular
-                  indeterminate
-                  :size="19"
-                  :width="2"
-                  color="white"
-                />
+                <v-progress-circular indeterminate :size="19" :width="2" color="white" />
 
                 Creating your account...
               </template>
 
               <template v-else>
-                {{
-                  currentStep === totalSteps
-                    ? 'Create account'
-                    : 'Continue'
-                }}
+                {{ currentStep === totalSteps ? 'Create account' : 'Continue' }}
 
                 <i class="fa-solid fa-arrow-right"></i>
               </template>
-
             </button>
 
-            <router-link
-              v-else-if="!loading"
-              :to="loginRoute"
-              class="continue-button"
-            >
+            <router-link v-else-if="!loading" :to="loginRoute" class="continue-button">
               Continue to sign in
               <i class="fa-solid fa-arrow-right"></i>
             </router-link>
 
             <!-- Terms -->
-            <p
-              v-if="currentStep < totalSteps"
-              class="legal-copy"
-            >
+            <p v-if="currentStep < totalSteps" class="legal-copy">
               By continuing, you agree to our
 
-              <router-link
-                to="/terms"
-                target="_blank"
-              >
-                Terms of Use
-              </router-link>
+              <router-link to="/terms" target="_blank"> Terms of Use </router-link>
 
               and
 
-              <router-link
-                to="/privacy"
-                target="_blank"
-              >
-                Privacy Policy
-              </router-link>.
+              <router-link to="/privacy" target="_blank"> Privacy Policy </router-link>.
             </p>
-
           </form>
 
           <!-- Login link -->
           <div class="login-prompt">
             Already have an account?
 
-            <router-link :to="loginRoute">
+            <router-link :to="loginRoute" class="font-semibold text-[#00532D] hover:underline">
               Sign in
             </router-link>
           </div>
-
         </div>
-
       </div>
 
       <!-- Bottom support -->
       <footer class="registration-footer">
-
         <span>
           <i class="fa-solid fa-shield-halved"></i>
           Secure registration
@@ -1035,11 +782,8 @@ onUnmounted(() => {
           <i class="fa-regular fa-circle-question"></i>
           Need help?
         </router-link>
-
       </footer>
-
     </main>
-
   </div>
 </template>
 
@@ -1107,12 +851,7 @@ onUnmounted(() => {
   width: 205px;
   height: 100px;
   background: #f4f6f4;
-  clip-path: polygon(
-    0 0,
-    100% 0,
-    72% 100%,
-    0 100%
-  );
+  clip-path: polygon(0 0, 100% 0, 72% 100%, 0 100%);
   border-bottom-right-radius: 26px;
   display: flex;
   align-items: flex-start;
@@ -1764,7 +1503,9 @@ input[type='checkbox']:focus-visible {
 .step-forward-leave-active,
 .step-backward-enter-active,
 .step-backward-leave-active {
-  transition: opacity 0.22s ease, transform 0.22s ease;
+  transition:
+    opacity 0.22s ease,
+    transform 0.22s ease;
 }
 
 .step-forward-enter-from {
@@ -1963,10 +1704,7 @@ input[type='checkbox']:focus-visible {
 
   .registration-footer {
     padding: 18px 22px;
-    padding-bottom: max(
-      18px,
-      env(safe-area-inset-bottom)
-    );
+    padding-bottom: max(18px, env(safe-area-inset-bottom));
     font-size: 10px;
   }
 }

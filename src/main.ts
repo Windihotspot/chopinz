@@ -12,7 +12,7 @@ import 'vuetify/styles'
 import 'aos/dist/aos.css'
 import '@fortawesome/fontawesome-free/css/all.min.css'
 import './style.css'
-
+import { createPinia } from 'pinia'
 const vuetify = createVuetify({
   components,
   directives,
@@ -40,6 +40,10 @@ const vuetify = createVuetify({
 })
 
 const app = createApp(App)
+const pinia = createPinia()
+
+// Register Pinia first
+app.use(pinia)
 
 app.use(router)
 app.use(vuetify)
