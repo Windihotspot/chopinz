@@ -1,0 +1,1 @@
+<template><div class="mp-account"><aside class="mp-panel"><h2>My account</h2><router-link v-for="item in ['profile','addresses','wishlist','recently-viewed','notifications']" :key="item" :to="'/account/'+item">{{item.replaceAll('-',' ')}}</router-link></aside><router-view/></div></template>

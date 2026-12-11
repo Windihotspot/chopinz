@@ -1,7 +1,13 @@
-
 import { createRouter, createWebHistory } from 'vue-router'
 import { supabase } from '@/services/supabase'
+
 import { phase2Routes } from './phase2'
+import { phase3Routes } from './phase3'
+
+// ==========================================
+// ROUTE META
+// ==========================================
+
 const auth = {
   layout: 'auth',
   guestOnly: true
@@ -11,17 +17,27 @@ const seller = {
   layout: 'seller',
   requiresAuth: true
 }
-const marketplace = {
-  layout: 'marketplace'
-}
+
+// ==========================================
+// ROUTER
+// ==========================================
+
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
 
   routes: [
-    // Authentication
+    // ==========================================
+    // CUSTOMER MARKETPLACE — PHASE 3
+    // ==========================================
+
+    ...phase3Routes,
+
+    // ==========================================
+    // CUSTOMER AUTHENTICATION
+    // ==========================================
+
     {
-      path: '/',
-      alias: '/register',
+      path: '/register',
       name: 'register',
       component: () => import('@/pages/auth/Register.vue'),
       meta: {
@@ -29,6 +45,21 @@ const router = createRouter({
         title: 'Create an account'
       }
     },
+
+    {
+      path: '/login',
+      name: 'login',
+      component: () => import('@/pages/auth/Login.vue'),
+      meta: {
+        ...auth,
+        title: 'Sign in'
+      }
+    },
+
+    // ==========================================
+    // SELLER AUTHENTICATION
+    // ==========================================
+
     {
       path: '/seller/register',
       name: 'seller-register',
@@ -39,15 +70,7 @@ const router = createRouter({
         title: 'Become a seller'
       }
     },
-    {
-      path: '/login',
-      name: 'login',
-      component: () => import('@/pages/auth/Login.vue'),
-      meta: {
-        ...auth,
-        title: 'Sign in'
-      }
-    },
+
     {
       path: '/seller/login',
       name: 'seller-login',
@@ -59,66 +82,77 @@ const router = createRouter({
       }
     },
 
-    // Seller workspace
+    // ==========================================
+    // SELLER WORKSPACE
+    // ==========================================
+
     {
       path: '/seller',
       component: () => import('@/layouts/SellerLayout.vue'),
       meta: seller,
 
       children: [
-        ...phase2Routes,
         {
           path: '',
           redirect: { name: 'seller-businesses' }
         },
+
         {
           path: 'businesses',
           name: 'seller-businesses',
           component: () =>
             import('@/pages/seller/MyBusinesses.vue')
         },
+
         {
           path: 'onboarding/:businessId?',
           name: 'seller-onboarding',
           component: () =>
             import('@/pages/seller/onboarding/BusinessOnboarding.vue')
         },
+
         {
           path: ':businessId/dashboard',
           name: 'seller-dashboard',
           component: () =>
             import('@/pages/seller/Dashboard.vue')
         },
+
         {
           path: ':businessId/locations',
           name: 'seller-locations',
           component: () =>
             import('@/pages/seller/Locations.vue')
         },
+
         {
           path: ':businessId/bank-accounts',
           name: 'seller-bank-accounts',
           component: () =>
             import('@/pages/seller/BankAccounts.vue')
         },
+
         {
           path: ':businessId/settings',
           name: 'seller-settings',
           component: () =>
             import('@/pages/seller/Settings.vue')
         },
+
         {
           path: ':businessId/team',
           name: 'seller-team',
           component: () =>
             import('@/pages/seller/Team.vue')
         },
+
         {
           path: ':businessId/verification',
           name: 'seller-verification',
           component: () =>
             import('@/pages/seller/onboarding/VerificationStatus.vue')
         },
+
         {
           path: 'onboarding/:businessId/status',
           redirect: to => ({
@@ -127,73 +161,62 @@ const router = createRouter({
               businessId: to.params.businessId
             }
           })
-        }
+        },
+
+        // Phase 2 — Catalogue and Inventory
+        ...phase2Routes
       ]
     },
 
-    // Marketplace
-   // Marketplace
-{
-  path: '/home',
-  name: 'home',
-  component: () => import('@/pages/Home.vue'),
-  meta: {
-    ...marketplace,
-    title: 'Marketplace'
-  }
-},
-{
-  path: '/store',
-  redirect: '/home'
-},
-{
-  path: '/store/:seller',
-  name: 'store',
-  component: () => import('@/pages/Store.vue'),
-  meta: {
-    ...marketplace,
-    title: 'Store'
-  }
-},
-{
-  path: '/store/:seller/product/:id',
-  name: 'product',
-  component: () => import('@/pages/Product.vue'),
-  meta: {
-    ...marketplace,
-    title: 'Product'
-  }
-},
-{
-  path: '/checkout',
-  name: 'checkout',
-  component: () => import('@/pages/Checkout.vue'),
-  meta: {
-    ...marketplace,
-    title: 'Checkout'
-  }
-},
-{
-  path: '/result',
-  name: 'result',
-  component: () => import('@/pages/Result.vue'),
-  meta: {
-    ...marketplace,
-    title: 'Payment Result'
-  }
-},
-{
-  path: '/:pathMatch(.*)*',
-  redirect: '/'
-}
+    // ==========================================
+    // CHECKOUT — RESERVED FOR PHASE 4
+    // ==========================================
+
+    {
+      path: '/checkout',
+      name: 'checkout',
+      redirect: { name: 'marketplace-cart' }
+    },
+
+    // Existing payment result page
+    {
+      path: '/result',
+      name: 'result',
+      component: () => import('@/pages/Result.vue'),
+      meta: {
+        layout: 'marketplace',
+        title: 'Payment Result'
+      }
+    },
+
+    // ==========================================
+    // FALLBACK
+    // ==========================================
+
+    {
+      path: '/:pathMatch(.*)*',
+      redirect: { name: 'home' }
+    }
   ],
 
-  scrollBehavior: () => ({ top: 0 })
+  scrollBehavior(to, from, savedPosition) {
+    if (savedPosition) {
+      return savedPosition
+    }
+
+    return {
+      top: 0,
+      behavior: 'instant'
+    }
+  }
 })
 
-// Authentication guard
+// ==========================================
+// AUTHENTICATION GUARD
+// ==========================================
+
 router.beforeEach(async (to) => {
-  // Allow public pages, including registration and login
+  // Allow public marketplace and authentication pages
   if (!to.meta.requiresAuth) {
     return true
   }
@@ -202,10 +225,9 @@ router.beforeEach(async (to) => {
 
   const session = error ? null : data.session
 
-  // Protect seller routes
   if (!session) {
     return {
-      name: 'seller-login',
+      name: to.meta.customer ? 'login' : 'seller-login',
       query: {
         redirect: to.fullPath
       }
@@ -214,6 +236,10 @@ router.beforeEach(async (to) => {
 
   return true
 })
+
+// ==========================================
+// PAGE TITLE
+// ==========================================
 
 router.afterEach((to) => {
   document.title = to.meta.title
