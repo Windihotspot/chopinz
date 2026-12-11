@@ -1,0 +1,9 @@
+import type {RouteRecordRaw} from 'vue-router'
+export const phase3Routes:RouteRecordRaw[]=[{path:'/',component:()=>import('@/layouts/MarketplaceLayout.vue'),meta:{layout:'marketplace'},children:[
+{path:'',alias:'/home',name:'home',component:()=>import('@/pages/marketplace/Home.vue')},
+...['stores','products','categories','search'].map(kind=>({path:kind,name:'marketplace-'+kind,meta:{kind},component:()=>import('@/pages/marketplace/Browse.vue')})),
+{path:'category/:slug',name:'marketplace-category',meta:{kind:'products'},component:()=>import('@/pages/marketplace/Browse.vue')},
+{path:'store',redirect:'/stores'}, {path:'store/:seller',name:'store',component:()=>import('@/pages/marketplace/Store.vue')},{path:'store/:seller/product/:id',name:'product',component:()=>import('@/pages/marketplace/Product.vue')},
+{path:'cart',name:'marketplace-cart',component:()=>import('@/pages/marketplace/Cart.vue')},
+{path:'account',component:()=>import('@/layouts/CustomerLayout.vue'),meta:{requiresAuth:true,customer:true},children:[{path:'',redirect:'/account/profile'},...['profile','addresses','wishlist','recently-viewed','notifications'].map(kind=>({path:kind,name:'customer-'+kind,meta:{customerKind:kind},component:()=>import('@/pages/customer/Account.vue')}))]}
+]}]
