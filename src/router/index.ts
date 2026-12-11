@@ -4,7 +4,15 @@ import { supabase } from '@/services/supabase'
 import { phase2Routes } from './phase2'
 import { phase3Routes } from './phase3'
 import { fulfilmentSellerRoutes, fulfilmentAdminRoutes } from './fulfilment'
-
+import {
+  financeSellerRoutes,
+  financeAdminRoutes
+} from './finance'
+import {
+  marketingSellerRoutes,
+  marketingAdminRoutes
+} from './marketing'
+import { administrationRoutes } from './administration'
 // ==========================================
 // ROUTE META
 // ==========================================
@@ -94,6 +102,9 @@ const router = createRouter({
 
       children: [
         ...fulfilmentSellerRoutes,
+        ...financeSellerRoutes,
+        ...marketingSellerRoutes,
+        
         {
           path: '',
           redirect: { name: 'seller-businesses' }
@@ -166,7 +177,11 @@ const router = createRouter({
     // PLATFORM ADMINISTRATION
     // ==========================================
 
-    ...fulfilmentAdminRoutes,
+    
+...fulfilmentAdminRoutes,
+...financeAdminRoutes,
+...marketingAdminRoutes,
+...administrationRoutes,
 
     // ==========================================
     // FALLBACK

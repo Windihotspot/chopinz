@@ -165,6 +165,8 @@ async function run(fn: () => Promise<void>) {
   }
 }
 
+
+
 // ==========================================
 // REFRESH ORDER
 // ==========================================
@@ -1116,6 +1118,26 @@ onMounted(load)
               View my orders
             </router-link>
           </section>
+
+          <router-link
+  v-if="
+    ['success', 'partially_refunded', 'refunded']
+      .includes(data?.payment?.status)
+  "
+  class="cz4-secondary"
+  :to="{
+    name: 'customer-refunds',
+    params: {
+      orderId: id
+    }
+  }"
+>
+  <i class="fa-solid fa-rotate-left" />
+
+  Refunds & Requests
+
+  <i class="fa-solid fa-arrow-right" />
+</router-link>
 
           <!-- REFRESH ORDER -->
 

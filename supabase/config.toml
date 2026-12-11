@@ -7,213 +7,73 @@ project_id = "chopinz"
 # AUTHENTICATION
 # ==========================================
 
-[functions.auth-register]
-verify_jwt = false
-
-[functions.auth-me]
-verify_jwt = false
-
-[functions.health]
-verify_jwt = false
-
-[functions.categories]
-verify_jwt = false
-
-[functions.business-categories]
-verify_jwt = false
-
-[functions.businesses]
-verify_jwt = false
-
-[functions.products]
-verify_jwt = false
-
-[functions.addresses]
-verify_jwt = false
-
-[functions.cart]
-verify_jwt = false
-
-[functions.wishlist]
-verify_jwt = false
-
-[functions.notifications]
-verify_jwt = false
-
-[functions.support]
-verify_jwt = false
-
-[functions.reviews]
-verify_jwt = false
-
-
-# ==========================================
-# SELLER BUSINESS MANAGEMENT
-# ==========================================
-
-[functions.seller-businesses]
-verify_jwt = false
-
-[functions.seller-locations]
-verify_jwt = false
-
-
-# ==========================================
-# CATALOGUE & INVENTORY
-# ==========================================
-
-[functions.seller-products]
-verify_jwt = false
-
-[functions.seller-variants]
-verify_jwt = false
-
-[functions.seller-inventory]
-verify_jwt = false
-
-
-# ==========================================
-# PUBLIC MARKETPLACE
-# ==========================================
-
-[functions.marketplace-home]
-verify_jwt = false
-
-[functions.marketplace-stores]
-verify_jwt = false
-
-[functions.marketplace-store]
-verify_jwt = false
-
-[functions.marketplace-products]
-verify_jwt = false
-
-[functions.marketplace-product]
-verify_jwt = false
-
-[functions.marketplace-categories]
-verify_jwt = false
-
-[functions.marketplace-search]
-verify_jwt = false
-
-[functions.marketplace-nearby]
-verify_jwt = false
-
-[functions.marketplace-collections]
-verify_jwt = false
-
-
-# ==========================================
-# CHECKOUT
-# ==========================================
-
-[functions.checkout-preview]
-verify_jwt = false
-
-[functions.checkout-create]
-verify_jwt = false
-
-[functions.checkout-cancel]
-verify_jwt = false
-
-[functions.checkout-orders]
-verify_jwt = false
-
-[functions.checkout-delivery-quotes]
-verify_jwt = false
 
 [functions.checkout-maintenance]
 verify_jwt = false
 
-
-# ==========================================
-# PAYMENTS
-# ==========================================
-
-[functions.payment-providers]
+[functions.cz-administration]
 verify_jwt = false
 
-[functions.payment-initialize]
+[functions.cz-auth]
 verify_jwt = false
 
-[functions.payment-verify]
+[functions.cz-businesses]
 verify_jwt = false
 
-[functions.payment-webhook-paystack]
+[functions.cz-cart]
 verify_jwt = false
 
-[functions.payment-webhook-flutterwave]
+[functions.cz-catalogue]
 verify_jwt = false
 
-[functions.payment-admin]
+[functions.cz-checkout]
 verify_jwt = false
 
-
-# ==========================================
-# ORDERS & FULFILMENT
-# ==========================================
-
-[functions.seller-orders]
+[functions.cz-customers]
 verify_jwt = false
 
-[functions.seller-order-status]
+[functions.cz-delivery]
 verify_jwt = false
 
-[functions.pickup-code]
+[functions.cz-finance]
 verify_jwt = false
 
-[functions.order-tracking]
+[functions.cz-inventory]
 verify_jwt = false
 
-[functions.fulfilment-report]
+[functions.cz-marketing]
 verify_jwt = false
 
-
-# ==========================================
-# DELIVERY MANAGEMENT
-# ==========================================
-
-[functions.delivery-quote-request]
+[functions.cz-marketplace]
 verify_jwt = false
 
-[functions.delivery-dispatch]
+[functions.cz-orders]
+verify_jwt = false
+
+[functions.cz-payments]
+verify_jwt = false
+
+[functions.cz-support]
 verify_jwt = false
 
 [functions.delivery-webhook]
 verify_jwt = false
 
-[functions.delivery-admin]
+[functions.health]
 verify_jwt = false
 
-
-# ==========================================
-# PLATFORM ADMINISTRATION
-# ==========================================
-
-[functions.admin]
+[functions.jobs]
 verify_jwt = false
 
-
-# ==========================================
-# LEGACY ENDPOINTS
-# Retained for backward compatibility
-# ==========================================
-
-[functions.checkout]
-verify_jwt = false
-
-[functions.orders]
-verify_jwt = false
-
-[functions.payments-initialize]
-verify_jwt = false
-
-[functions.payments-verify]
+[functions.marketing-maintenance]
 verify_jwt = false
 
 [functions.payment-webhook]
 verify_jwt = false
 
-[functions.jobs]
+[functions.payment-webhook-flutterwave]
 verify_jwt = false
+
+[functions.payment-webhook-paystack]
+verify_jwt = false
+

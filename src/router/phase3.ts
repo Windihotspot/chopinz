@@ -1,12 +1,16 @@
 import type { RouteRecordRaw } from 'vue-router'
 import { fulfilmentCustomerRoutes } from './fulfilment'
+import { financeCustomerRoutes } from './finance'
+import {
+  marketingCustomerRoutes
+} from './marketing'
 export const phase3Routes: RouteRecordRaw[] = [
   {
     path: '/',
     component: () => import('@/layouts/MarketplaceLayout.vue'),
     meta: { layout: 'marketplace' },
     children: [
-        ...fulfilmentCustomerRoutes,
+      ...fulfilmentCustomerRoutes,
       {
         path: '',
         alias: '/home',
@@ -70,6 +74,9 @@ export const phase3Routes: RouteRecordRaw[] = [
         component: () => import('@/layouts/CustomerLayout.vue'),
         meta: { requiresAuth: true, customer: true },
         children: [
+          ...fulfilmentCustomerRoutes,
+          ...financeCustomerRoutes,
+           ...marketingCustomerRoutes,
           { path: '', redirect: '/account/profile' },
           ...['profile', 'addresses', 'wishlist', 'recently-viewed', 'notifications'].map(
             (kind) => ({

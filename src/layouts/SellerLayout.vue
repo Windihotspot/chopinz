@@ -35,11 +35,12 @@ watch(
 const links = [
   ['dashboard', 'Overview', 'chart-pie'],
   ['orders', 'Orders', 'clipboard-list'],
-
+  ['finance', 'Finance', 'wallet'],
   ...phase2Links,
 
   ['locations', 'Locations', 'location-dot'],
   ['bank-accounts', 'Bank accounts', 'building-columns'],
+  ['marketing', 'Marketing', 'bullhorn'],
   ['settings', 'Settings', 'gear'],
   ['team', 'Team', 'users'],
   ['verification', 'Verification', 'shield-halved']
