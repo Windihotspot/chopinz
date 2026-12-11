@@ -90,6 +90,7 @@
   margin-left: auto;
 }
 .cz-main {
+  max-width: 1200px;
   margin: auto;
   padding: 32px;
 }

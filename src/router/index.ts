@@ -1,7 +1,7 @@
 
 import { createRouter, createWebHistory } from 'vue-router'
 import { supabase } from '@/services/supabase'
-
+import { phase2Routes } from './phase2'
 const auth = {
   layout: 'auth',
   guestOnly: true
@@ -66,6 +66,7 @@ const router = createRouter({
       meta: seller,
 
       children: [
+        ...phase2Routes,
         {
           path: '',
           redirect: { name: 'seller-businesses' }

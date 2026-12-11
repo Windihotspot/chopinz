@@ -7,6 +7,8 @@ import { useTask } from '@/components/seller/useTask'
 import Feedback from '@/components/seller/Feedback.vue'
 import logo from '@/assets/logo.png'
 import '@/components/seller/seller.css'
+import { phase2Links } from '@/router/phase2'
+
 const route = useRoute(),
   router = useRouter(),
   store = useBusinessStore(),
@@ -32,11 +34,13 @@ watch(
 )
 const links = [
   ['dashboard', 'Overview', 'chart-pie'],
+    ...phase2Links,
   ['locations', 'Locations', 'location-dot'],
   ['bank-accounts', 'Bank accounts', 'building-columns'],
   ['settings', 'Settings', 'gear'],
   ['team', 'Team', 'users'],
-  ['verification', 'Verification', 'shield-halved']
+  ['verification', 'Verification', 'shield-halved'],
+  
 ]
 async function logout() {
   await run(async () => {

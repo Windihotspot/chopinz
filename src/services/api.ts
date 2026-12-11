@@ -21,7 +21,6 @@ const apiClient: AxiosInstance = axios.create({
 /* ---------------- LOGGING HELPERS ---------------- */
 
 const logRequest = (config: InternalAxiosRequestConfig) => {
-  console.log('Request Data:', config.data ?? null)
 
 }
 
