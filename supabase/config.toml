@@ -47,3 +47,39 @@ verify_jwt = false
 verify_jwt = false
 [functions.jobs]
 verify_jwt = false
+
+[functions.checkout-preview]
+verify_jwt = false
+
+[functions.checkout-create]
+verify_jwt = false
+
+[functions.checkout-cancel]
+verify_jwt = false
+
+[functions.checkout-orders]
+verify_jwt = false
+
+[functions.checkout-delivery-quotes]
+verify_jwt = false
+
+[functions.payment-providers]
+verify_jwt = false
+
+[functions.payment-initialize]
+verify_jwt = false
+
+[functions.payment-verify]
+verify_jwt = false
+
+[functions.payment-webhook-paystack]
+verify_jwt = false
+
+[functions.payment-webhook-flutterwave]
+verify_jwt = false
+
+[functions.checkout-maintenance]
+verify_jwt = false
+
+[functions.payment-admin]
+verify_jwt = false
