@@ -34,13 +34,15 @@ watch(
 )
 const links = [
   ['dashboard', 'Overview', 'chart-pie'],
-    ...phase2Links,
+  ['orders', 'Orders', 'clipboard-list'],
+
+  ...phase2Links,
+
   ['locations', 'Locations', 'location-dot'],
   ['bank-accounts', 'Bank accounts', 'building-columns'],
   ['settings', 'Settings', 'gear'],
   ['team', 'Team', 'users'],
-  ['verification', 'Verification', 'shield-halved'],
-  
+  ['verification', 'Verification', 'shield-halved']
 ]
 async function logout() {
   await run(async () => {

@@ -1,52 +1,112 @@
 project_id = "chopinz"
+
+# ==========================================
+# CORE SERVICES
+# ==========================================
+# ==========================================
+# AUTHENTICATION
+# ==========================================
+
+[functions.auth-register]
+verify_jwt = false
+
+[functions.auth-me]
+verify_jwt = false
+
 [functions.health]
 verify_jwt = false
+
 [functions.categories]
 verify_jwt = false
+
 [functions.business-categories]
 verify_jwt = false
+
 [functions.businesses]
 verify_jwt = false
+
 [functions.products]
 verify_jwt = false
+
 [functions.addresses]
 verify_jwt = false
+
 [functions.cart]
 verify_jwt = false
+
 [functions.wishlist]
 verify_jwt = false
-[functions.seller-businesses]
-verify_jwt = false
-[functions.seller-locations]
-verify_jwt = false
-[functions.seller-products]
-verify_jwt = false
-[functions.seller-variants]
-verify_jwt = false
-[functions.seller-inventory]
-verify_jwt = false
-[functions.checkout]
-verify_jwt = false
-[functions.orders]
-verify_jwt = false
-[functions.payments-initialize]
-verify_jwt = false
-[functions.payments-verify]
-verify_jwt = false
-[functions.seller-orders]
-verify_jwt = false
+
 [functions.notifications]
 verify_jwt = false
+
 [functions.support]
 verify_jwt = false
+
 [functions.reviews]
 verify_jwt = false
-[functions.admin]
+
+
+# ==========================================
+# SELLER BUSINESS MANAGEMENT
+# ==========================================
+
+[functions.seller-businesses]
 verify_jwt = false
-[functions.payment-webhook]
+
+[functions.seller-locations]
 verify_jwt = false
-[functions.jobs]
+
+
+# ==========================================
+# CATALOGUE & INVENTORY
+# ==========================================
+
+[functions.seller-products]
 verify_jwt = false
+
+[functions.seller-variants]
+verify_jwt = false
+
+[functions.seller-inventory]
+verify_jwt = false
+
+
+# ==========================================
+# PUBLIC MARKETPLACE
+# ==========================================
+
+[functions.marketplace-home]
+verify_jwt = false
+
+[functions.marketplace-stores]
+verify_jwt = false
+
+[functions.marketplace-store]
+verify_jwt = false
+
+[functions.marketplace-products]
+verify_jwt = false
+
+[functions.marketplace-product]
+verify_jwt = false
+
+[functions.marketplace-categories]
+verify_jwt = false
+
+[functions.marketplace-search]
+verify_jwt = false
+
+[functions.marketplace-nearby]
+verify_jwt = false
+
+[functions.marketplace-collections]
+verify_jwt = false
+
+
+# ==========================================
+# CHECKOUT
+# ==========================================
 
 [functions.checkout-preview]
 verify_jwt = false
@@ -63,6 +123,14 @@ verify_jwt = false
 [functions.checkout-delivery-quotes]
 verify_jwt = false
 
+[functions.checkout-maintenance]
+verify_jwt = false
+
+
+# ==========================================
+# PAYMENTS
+# ==========================================
+
 [functions.payment-providers]
 verify_jwt = false
 
@@ -78,8 +146,74 @@ verify_jwt = false
 [functions.payment-webhook-flutterwave]
 verify_jwt = false
 
-[functions.checkout-maintenance]
+[functions.payment-admin]
 verify_jwt = false
 
-[functions.payment-admin]
+
+# ==========================================
+# ORDERS & FULFILMENT
+# ==========================================
+
+[functions.seller-orders]
+verify_jwt = false
+
+[functions.seller-order-status]
+verify_jwt = false
+
+[functions.pickup-code]
+verify_jwt = false
+
+[functions.order-tracking]
+verify_jwt = false
+
+[functions.fulfilment-report]
+verify_jwt = false
+
+
+# ==========================================
+# DELIVERY MANAGEMENT
+# ==========================================
+
+[functions.delivery-quote-request]
+verify_jwt = false
+
+[functions.delivery-dispatch]
+verify_jwt = false
+
+[functions.delivery-webhook]
+verify_jwt = false
+
+[functions.delivery-admin]
+verify_jwt = false
+
+
+# ==========================================
+# PLATFORM ADMINISTRATION
+# ==========================================
+
+[functions.admin]
+verify_jwt = false
+
+
+# ==========================================
+# LEGACY ENDPOINTS
+# Retained for backward compatibility
+# ==========================================
+
+[functions.checkout]
+verify_jwt = false
+
+[functions.orders]
+verify_jwt = false
+
+[functions.payments-initialize]
+verify_jwt = false
+
+[functions.payments-verify]
+verify_jwt = false
+
+[functions.payment-webhook]
+verify_jwt = false
+
+[functions.jobs]
 verify_jwt = false

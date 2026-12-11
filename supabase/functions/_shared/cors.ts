@@ -1,6 +1,6 @@
 const allowedOrigins = (
   Deno.env.get('ALLOWED_ORIGINS') ||
-  'http://localhost:3001,http://localhost:3002,http://127.0.0.1:3001,https://chopinz.vercel.app/'
+  'http://localhost:3001,http://localhost:3002,http://127.0.0.1:3001,https://chopinz.vercel.app'
 )
   .split(',')
   .map((x) => x.trim())

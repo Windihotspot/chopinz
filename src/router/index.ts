@@ -3,6 +3,7 @@ import { supabase } from '@/services/supabase'
 
 import { phase2Routes } from './phase2'
 import { phase3Routes } from './phase3'
+import { fulfilmentSellerRoutes, fulfilmentAdminRoutes } from './fulfilment'
 
 // ==========================================
 // ROUTE META
@@ -92,6 +93,7 @@ const router = createRouter({
       meta: seller,
 
       children: [
+        ...fulfilmentSellerRoutes,
         {
           path: '',
           redirect: { name: 'seller-businesses' }
@@ -100,62 +102,54 @@ const router = createRouter({
         {
           path: 'businesses',
           name: 'seller-businesses',
-          component: () =>
-            import('@/pages/seller/MyBusinesses.vue')
+          component: () => import('@/pages/seller/MyBusinesses.vue')
         },
 
         {
           path: 'onboarding/:businessId?',
           name: 'seller-onboarding',
-          component: () =>
-            import('@/pages/seller/onboarding/BusinessOnboarding.vue')
+          component: () => import('@/pages/seller/onboarding/BusinessOnboarding.vue')
         },
 
         {
           path: ':businessId/dashboard',
           name: 'seller-dashboard',
-          component: () =>
-            import('@/pages/seller/Dashboard.vue')
+          component: () => import('@/pages/seller/Dashboard.vue')
         },
 
         {
           path: ':businessId/locations',
           name: 'seller-locations',
-          component: () =>
-            import('@/pages/seller/Locations.vue')
+          component: () => import('@/pages/seller/Locations.vue')
         },
 
         {
           path: ':businessId/bank-accounts',
           name: 'seller-bank-accounts',
-          component: () =>
-            import('@/pages/seller/BankAccounts.vue')
+          component: () => import('@/pages/seller/BankAccounts.vue')
         },
 
         {
           path: ':businessId/settings',
           name: 'seller-settings',
-          component: () =>
-            import('@/pages/seller/Settings.vue')
+          component: () => import('@/pages/seller/Settings.vue')
         },
 
         {
           path: ':businessId/team',
           name: 'seller-team',
-          component: () =>
-            import('@/pages/seller/Team.vue')
+          component: () => import('@/pages/seller/Team.vue')
         },
 
         {
           path: ':businessId/verification',
           name: 'seller-verification',
-          component: () =>
-            import('@/pages/seller/onboarding/VerificationStatus.vue')
+          component: () => import('@/pages/seller/onboarding/VerificationStatus.vue')
         },
 
         {
           path: 'onboarding/:businessId/status',
-          redirect: to => ({
+          redirect: (to) => ({
             name: 'seller-verification',
             params: {
               businessId: to.params.businessId
@@ -169,25 +163,10 @@ const router = createRouter({
     },
 
     // ==========================================
-    // CHECKOUT — RESERVED FOR PHASE 4
+    // PLATFORM ADMINISTRATION
     // ==========================================
 
-    {
-      path: '/checkout',
-      name: 'checkout',
-      redirect: { name: 'marketplace-cart' }
-    },
-
-    // Existing payment result page
-    {
-      path: '/result',
-      name: 'result',
-      component: () => import('@/pages/Result.vue'),
-      meta: {
-        layout: 'marketplace',
-        title: 'Payment Result'
-      }
-    },
+    ...fulfilmentAdminRoutes,
 
     // ==========================================
     // FALLBACK
