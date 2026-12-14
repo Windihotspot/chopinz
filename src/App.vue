@@ -1,18 +1,26 @@
 
 <script setup lang="ts">
-import { ref, onMounted, nextTick } from 'vue'
+import {
+  ref,
+  onMounted,
+  nextTick
+} from 'vue'
+
 import { useRouter } from 'vue-router'
-import gsap from 'gsap'
 import AOS from 'aos'
 
 import AppLoader from '@/components/common/AppLoader.vue'
 import { supabase } from '@/services/supabase'
 
 const router = useRouter()
-const loading = ref(true)
+
+const showLoader = ref(true)
+const appReady = ref(false)
 
 function delay(ms: number) {
-  return new Promise(resolve => setTimeout(resolve, ms))
+  return new Promise<void>(
+    resolve => setTimeout(resolve, ms)
+  )
 }
 
 async function initializeApp() {
@@ -21,57 +29,33 @@ async function initializeApp() {
   try {
     await Promise.all([
       router.isReady(),
-      supabase.auth.getSession(),
+
+      supabase.auth.getSession().then(({ error }) => {
+        if (error) throw error
+      }),
+
       minimumLoadingTime
     ])
   } catch (error) {
-    console.error('Application initialization failed:', error)
+    console.error(
+      'Application initialization failed:',
+      error
+    )
+
     await minimumLoadingTime
   } finally {
-    loading.value = false
-
-    await nextTick()
-    AOS.refreshHard()
+    // Tell the loader to finish its animation
+    appReady.value = true
   }
 }
 
-function leaveLoader(
-  element: Element,
-  done: () => void
-) {
-  if (
-    window.matchMedia(
-      '(prefers-reduced-motion: reduce)'
-    ).matches
-  ) {
-    done()
-    return
-  }
+async function handleAnimationComplete() {
+  // Remove loader after the logo drives away
+  showLoader.value = false
 
-  gsap.killTweensOf(
-    element.querySelectorAll('.cart-group, .shopping-item')
-  )
+  await nextTick()
 
-  const timeline = gsap.timeline({
-    onComplete: done
-  })
-
-  timeline
-    .to(element.querySelector('.cart-group'), {
-      x: window.innerWidth + 250,
-      opacity: 0,
-      duration: 0.6,
-      ease: 'power3.in'
-    })
-    .to(element.querySelector('.brand-content'), {
-      opacity: 0,
-      y: -15,
-      duration: 0.35
-    }, '-=0.35')
-    .to(element, {
-      opacity: 0,
-      duration: 0.35
-    })
+  AOS.refreshHard()
 }
 
 onMounted(initializeApp)
@@ -79,15 +63,18 @@ onMounted(initializeApp)
 
 <template>
   <v-app>
-    <Transition
-      :css="false"
-      @leave="leaveLoader"
-    >
-      <AppLoader v-if="loading" />
-    </Transition>
 
+    <!-- Animated splash screen -->
+    <AppLoader
+      v-if="showLoader"
+      :ready="appReady"
+      @complete="handleAnimationComplete"
+    />
+
+    <!-- Application content -->
     <v-main>
-      <router-view v-if="!loading" />
+      <router-view v-if="appReady" />
     </v-main>
+
   </v-app>
 </template>

@@ -1,90 +1,281 @@
 
 <script setup lang="ts">
-import { ref, onMounted, onBeforeUnmount } from 'vue'
+import {
+  ref,
+  watch,
+  onMounted,
+  onBeforeUnmount
+} from 'vue'
+
 import gsap from 'gsap'
+import logo from '@/assets/logo.png'
+
+const props = withDefaults(
+  defineProps<{
+    ready?: boolean
+  }>(),
+  {
+    ready: false
+  }
+)
+
+const emit = defineEmits<{
+  (e: 'complete'): void
+}>()
 
 const root = ref<HTMLElement | null>(null)
 const message = ref('Getting things ready...')
 
 let context: gsap.Context | undefined
+let shoppingTimeline: gsap.core.Timeline | undefined
+let revealTimeline: gsap.core.Timeline | undefined
+
+let mounted = false
+let finishing = false
+let reducedMotion = false
+
+const items = [
+  {
+    icon: 'fa-burger',
+    className: 'item-food',
+    color: '#E58A15',
+    background: '#FFF2D7'
+  },
+  {
+    icon: 'fa-carrot',
+    className: 'item-grocery',
+    color: '#EA580C',
+    background: '#FFEADB'
+  },
+  {
+    icon: 'fa-bag-shopping',
+    className: 'item-retail',
+    color: '#00532D',
+    background: '#D7F3DF'
+  },
+  {
+    icon: 'fa-box',
+    className: 'item-wholesale',
+    color: '#A16207',
+    background: '#F5E7D0'
+  }
+]
+
+// ==========================================
+// FINAL BRAND REVEAL
+// ==========================================
+
+function revealBrand() {
+  if (finishing || !mounted || !root.value) return
+
+  finishing = true
+
+  if (reducedMotion) {
+    emit('complete')
+    return
+  }
+
+  shoppingTimeline?.pause()
+
+  const select = gsap.utils.selector(root.value)
+
+  const distance = window.innerWidth + 500
+
+  revealTimeline = gsap.timeline({
+    onComplete: () => {
+      emit('complete')
+    }
+  })
+
+  revealTimeline
+
+    // Cart accelerates away
+    .to(select('.cart-group'), {
+      x: distance,
+      rotation: 3,
+      duration: 0.65,
+      ease: 'power3.in'
+    })
+
+    // Hide loading elements
+    .to(select('.shopping-scene'), {
+      opacity: 0,
+      duration: 0.25
+    }, '-=0.3')
+
+    .to(select('.loading-content'), {
+      opacity: 0,
+      y: 10,
+      duration: 0.3
+    }, '<')
+
+    .to(select('.splash-footer'), {
+      opacity: 0,
+      duration: 0.25
+    }, '<')
+
+    // Reveal original Chopinz logo
+    .set(select('.brand-reveal'), {
+      visibility: 'visible'
+    })
+
+    .fromTo(
+      select('.brand-reveal'),
+      {
+        opacity: 0,
+        scale: 0.45,
+        x: 0
+      },
+      {
+        opacity: 1,
+        scale: 1,
+        duration: 0.8,
+        ease: 'back.out(1.4)'
+      }
+    )
+
+    // Slight logo zoom
+    .to(select('.brand-reveal'), {
+      scale: 1.08,
+      duration: 0.45,
+      ease: 'sine.inOut'
+    })
+
+    // Prepare for acceleration
+    .to(select('.brand-reveal'), {
+      x: -18,
+      scale: 0.98,
+      duration: 0.18,
+      ease: 'power2.out'
+    })
+
+    // Zoom off to the RIGHT
+    .to(select('.brand-reveal'), {
+      x: distance,
+      scale: 1.5,
+      opacity: 0,
+      duration: 0.75,
+      ease: 'power4.in'
+    })
+
+    // Reveal application
+    .to(root.value, {
+      opacity: 0,
+      duration: 0.4,
+      ease: 'power2.inOut'
+    }, '-=0.2')
+}
+
+// ==========================================
+// SHOPPING CART ANIMATION
+// ==========================================
 
 onMounted(() => {
+  mounted = true
+
+  reducedMotion = window.matchMedia(
+    '(prefers-reduced-motion: reduce)'
+  ).matches
+
   context = gsap.context(() => {
-    if (
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    ) return
+    if (reducedMotion) return
 
-    // Brand entrance
-    gsap.from('.brand-content', {
+    gsap.set('.brand-reveal', {
       opacity: 0,
-      y: 20,
-      duration: 0.8,
-      ease: 'power3.out'
+      visibility: 'hidden'
     })
 
-    // Continuous shopping animation
-    const timeline = gsap.timeline({
+    shoppingTimeline = gsap.timeline({
       repeat: -1,
-      repeatDelay: 0.3
+      repeatDelay: 0.15,
+
+      onRepeat: () => {
+        if (props.ready) {
+          revealBrand()
+        }
+      }
     })
 
-    timeline
-      .set('.shopping-item', {
-        opacity: 0,
-        y: -90,
-        scale: 0.5
-      })
+    shoppingTimeline
+
+      // Reset animation
       .set('.cart-group', {
-        x: -260,
+        x: -window.innerWidth - 250,
+        y: 0,
         rotation: 0,
         opacity: 1
       })
+
+      .set('.shopping-item', {
+        opacity: 0,
+        y: -100,
+        scale: 0.4
+      })
+
+      // Cart drives into view
       .to('.cart-group', {
         x: 0,
         duration: 0.85,
         ease: 'power3.out',
+
         onStart: () => {
           message.value = 'Getting things ready...'
         }
       })
+
+      // Products drop into the cart
       .to('.shopping-item', {
         opacity: 1,
         y: 0,
         scale: 1,
         duration: 0.55,
-        stagger: 0.28,
+        stagger: 0.22,
         ease: 'bounce.out',
+
         onStart: () => {
-          message.value = 'Bringing your favourites together...'
+          message.value =
+            'Bringing your favourites together...'
         }
       })
+
+      // Cart suspension bounce
       .to('.cart-group', {
         y: 5,
         duration: 0.12,
         repeat: 3,
         yoyo: true,
         ease: 'sine.inOut'
-      }, '-=0.9')
+      }, '-=0.75')
+
+      // Prepare to drive away
       .to('.cart-group', {
-        x: -12,
-        rotation: -5,
-        duration: 0.3,
+        x: -15,
+        rotation: -4,
+        duration: 0.25,
         ease: 'power2.out'
       })
+
+      // Drive off screen
       .to('.cart-group', {
-        x: 350,
+        x: window.innerWidth + 300,
         rotation: 3,
         duration: 0.85,
-        ease: 'power3.in',
+        ease: 'power4.in',
+
         onStart: () => {
-          message.value = 'Good things are on the way...'
+          message.value =
+            'Good things are on the way...'
         }
       })
-      .set('.cart-group', {
-        opacity: 0
+
+      // Check if the app is ready
+      .call(() => {
+        if (props.ready) {
+          revealBrand()
+        }
       })
 
-    // Animate the original logo speed lines
+    // Animated speed lines
     gsap.to('.speed-line', {
       scaleX: 0.55,
       opacity: 0.35,
@@ -96,9 +287,12 @@ onMounted(() => {
       ease: 'sine.inOut'
     })
 
-    // Loading bar
-    gsap.fromTo('.progress-fill',
-      { xPercent: -110 },
+    // Loading progress bar
+    gsap.fromTo(
+      '.progress-fill',
+      {
+        xPercent: -110
+      },
       {
         xPercent: 300,
         duration: 1.6,
@@ -107,9 +301,9 @@ onMounted(() => {
       }
     )
 
-    // Ambient background animation
+    // Ambient background
     gsap.to('.ambient-circle', {
-      scale: 1.15,
+      scale: 1.2,
       opacity: 0.5,
       duration: 2.5,
       repeat: -1,
@@ -118,9 +312,31 @@ onMounted(() => {
     })
 
   }, root.value!)
+
+  if (props.ready && reducedMotion) {
+    revealBrand()
+  }
 })
 
+// Finish the current shopping cycle
+// before revealing the brand.
+
+watch(
+  () => props.ready,
+  (ready) => {
+    if (!ready || !mounted) return
+
+    if (reducedMotion || !shoppingTimeline) {
+      revealBrand()
+    }
+  }
+)
+
 onBeforeUnmount(() => {
+  mounted = false
+
+  shoppingTimeline?.kill()
+  revealTimeline?.kill()
   context?.revert()
 })
 </script>
@@ -132,46 +348,52 @@ onBeforeUnmount(() => {
     role="status"
     aria-label="Loading Chopinz"
   >
+    <!-- Background -->
     <div class="ambient-circle circle-one"></div>
     <div class="ambient-circle circle-two"></div>
 
+    <!-- Main shopping animation -->
     <div class="splash-content">
 
-      <!-- Animated shopping cart -->
-      <div class="animation-stage">
+      <div class="shopping-scene">
 
         <div class="cart-shadow"></div>
 
         <div class="cart-group">
 
-          <!-- Marketplace products -->
-          <div class="shopping-item item-food">
-            <i class="fa-solid fa-burger"></i>
+          <!-- Products -->
+          <div
+            v-for="item in items"
+            :key="item.icon"
+            :class="[
+              'shopping-item',
+              item.className
+            ]"
+            :style="{
+              color: item.color,
+              background: item.background
+            }"
+          >
+            <i :class="['fa-solid', item.icon]"></i>
           </div>
 
-          <div class="shopping-item item-grocery">
-            <i class="fa-solid fa-carrot"></i>
-          </div>
-
-          <div class="shopping-item item-retail">
-            <i class="fa-solid fa-bag-shopping"></i>
-          </div>
-
-          <div class="shopping-item item-wholesale">
-            <i class="fa-solid fa-box"></i>
-          </div>
-
-          <!-- Cart inspired by original Chopinz logo -->
+          <!-- Chopinz cart -->
           <svg
             class="chopinz-cart"
-            viewBox="0 0 250 170"
+            viewBox="0 0 260 180"
             xmlns="http://www.w3.org/2000/svg"
             aria-hidden="true"
           >
             <defs>
               <linearGradient id="cartGradient">
-                <stop offset="0%" stop-color="#00B52D" />
-                <stop offset="65%" stop-color="#00532D" />
+                <stop
+                  offset="0%"
+                  stop-color="#00B52D"
+                />
+                <stop
+                  offset="65%"
+                  stop-color="#00532D"
+                />
               </linearGradient>
             </defs>
 
@@ -192,7 +414,7 @@ onBeforeUnmount(() => {
               stroke-linecap="round"
             />
 
-            <!-- Handle and cart basket -->
+            <!-- Cart body -->
             <path
               d="M64 26
                  L96 32
@@ -209,7 +431,7 @@ onBeforeUnmount(() => {
               stroke-linejoin="round"
             />
 
-            <!-- Upper basket edge -->
+            <!-- Basket upper edge -->
             <path
               d="M145 54 H241"
               fill="none"
@@ -237,23 +459,18 @@ onBeforeUnmount(() => {
         </div>
       </div>
 
-      <!-- Brand -->
-      <div class="brand-content">
-
-        <h1 class="brand-name">
-          chopin<span>z</span>
-        </h1>
-
-        <p class="brand-tagline">
-          Your everyday marketplace.
-        </p>
+      <!-- Loading indicator -->
+      <div class="loading-content">
 
         <div class="loading-track">
           <div class="progress-fill"></div>
         </div>
 
-        <Transition name="fade" mode="out-in">
-          <p :key="message" class="loading-message">
+        <Transition name="message" mode="out-in">
+          <p
+            :key="message"
+            class="loading-message"
+          >
             {{ message }}
           </p>
         </Transition>
@@ -261,7 +478,16 @@ onBeforeUnmount(() => {
       </div>
     </div>
 
-    <!-- Marketplace categories -->
+    <!-- Final full logo reveal -->
+    <div class="brand-reveal">
+      <img
+        :src="logo"
+        alt="Chopinz"
+        class="final-logo"
+      />
+    </div>
+
+    <!-- Footer -->
     <div class="splash-footer">
       <span>Food</span>
       <span class="separator"></span>
@@ -283,6 +509,7 @@ onBeforeUnmount(() => {
   align-items: center;
   justify-content: center;
   overflow: hidden;
+  isolation: isolate;
   background: radial-gradient(
     ellipse at center,
     #ffffff 10%,
@@ -321,20 +548,23 @@ onBeforeUnmount(() => {
   left: -100px;
 }
 
-.animation-stage {
+/* Shopping animation */
+
+.shopping-scene {
   position: relative;
-  height: 230px;
-  width: 280px;
-  margin: 0 auto 8px;
+  width: 300px;
+  height: 240px;
+  margin: 0 auto 15px;
 }
 
 .cart-group {
   position: absolute;
-  width: 220px;
-  height: 150px;
+  width: 240px;
+  height: 165px;
   bottom: 25px;
   left: 20px;
   transform-origin: center bottom;
+  will-change: transform;
 }
 
 .chopinz-cart {
@@ -352,14 +582,16 @@ onBeforeUnmount(() => {
   border-radius: 50%;
   background: rgba(0, 83, 45, 0.12);
   filter: blur(5px);
-  bottom: 12px;
-  left: 75px;
+  bottom: 20px;
+  left: 85px;
 }
+
+/* Shopping products */
 
 .shopping-item {
   position: absolute;
-  width: 42px;
-  height: 42px;
+  width: 44px;
+  height: 44px;
   border-radius: 12px;
   display: flex;
   align-items: center;
@@ -367,63 +599,43 @@ onBeforeUnmount(() => {
   font-size: 22px;
   box-shadow: 0 5px 14px rgba(0, 0, 0, 0.06);
   z-index: 2;
+  will-change: transform, opacity;
 }
 
 .item-food {
-  left: 117px;
-  top: 2px;
-  color: #e58a15;
-  background: #fff2d7;
+  left: 125px;
+  top: 5px;
   rotate: -12deg;
 }
 
 .item-grocery {
-  left: 153px;
+  left: 160px;
   top: -12px;
-  color: #ea580c;
-  background: #ffeadb;
   rotate: 12deg;
 }
 
 .item-retail {
-  left: 172px;
+  left: 185px;
   top: 14px;
-  color: #00532d;
-  background: #d7f3df;
   rotate: 8deg;
 }
 
 .item-wholesale {
-  left: 137px;
-  top: 28px;
-  color: #a16207;
-  background: #f5e7d0;
+  left: 148px;
+  top: 30px;
   rotate: -6deg;
 }
 
-.brand-name {
-  font-size: clamp(48px, 10vw, 68px);
-  font-weight: 900;
-  letter-spacing: -3.5px;
-  line-height: 1.1;
-  color: #00532d;
-  margin: 0;
-}
+/* Loading bar */
 
-.brand-name span {
-  color: #00b52d;
-}
-
-.brand-tagline {
-  color: #627b6b;
-  font-size: 14px;
-  letter-spacing: 0.4px;
-  margin: 12px 0 28px;
+.loading-content {
+  position: relative;
+  margin-top: 5px;
 }
 
 .loading-track {
-  width: 160px;
-  height: 5px;
+  width: 150px;
+  height: 4px;
   border-radius: 20px;
   background: #dceee2;
   overflow: hidden;
@@ -442,23 +654,58 @@ onBeforeUnmount(() => {
 }
 
 .loading-message {
-  font-size: 12px;
   color: #718678;
-  margin-top: 16px;
-  min-height: 20px;
+  font-size: 12px;
+  font-weight: 500;
+  margin-top: 15px;
+  min-height: 22px;
 }
+
+/* Final brand reveal */
+
+.brand-reveal {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transform-origin: center center;
+  will-change: transform, opacity;
+}
+
+.final-logo {
+  display: block;
+  width: clamp(230px, 65vw, 420px);
+  max-width: 85%;
+  height: auto;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* Footer */
 
 .splash-footer {
   position: absolute;
-  bottom: max(30px, env(safe-area-inset-bottom));
+  bottom: max(
+    30px,
+    env(safe-area-inset-bottom)
+  );
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 10px;
   color: #688372;
   font-size: 10px;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 1px;
+  z-index: 2;
 }
 
 .separator {
@@ -468,31 +715,52 @@ onBeforeUnmount(() => {
   background: #00b52d;
 }
 
-.fade-enter-active,
-.fade-leave-active {
-  transition: opacity 0.2s ease;
+/* Message transition */
+
+.message-enter-active,
+.message-leave-active {
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
 }
 
-.fade-enter-from,
-.fade-leave-to {
+.message-enter-from {
   opacity: 0;
+  transform: translateY(5px);
 }
+
+.message-leave-to {
+  opacity: 0;
+  transform: translateY(-5px);
+}
+
+/* Responsive */
 
 @media (max-width: 480px) {
-  .animation-stage {
-    transform: scale(0.9);
+  .shopping-scene {
+    transform: scale(0.85);
     margin-bottom: -10px;
   }
 
   .splash-footer {
     font-size: 9px;
-    gap: 8px;
+    gap: 7px;
+    letter-spacing: 0.7px;
+  }
+
+  .loading-message {
+    font-size: 11px;
+  }
+
+  .final-logo {
+    width: 75vw;
+    max-width: 340px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .fade-enter-active,
-  .fade-leave-active {
+  .message-enter-active,
+  .message-leave-active {
     transition: none;
   }
 }
