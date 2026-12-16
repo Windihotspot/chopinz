@@ -1,6 +1,7 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
+import WalletPayment from '@/components/wallet/WalletPayment.vue'
 import { useRoute } from 'vue-router'
 
 import {
@@ -876,6 +877,7 @@ onMounted(load)
 
           <!-- CHOOSE PAYMENT GATEWAY -->
 
+          <WalletPayment v-if="pending && !paid" :order-id="id" :total="Number(order.total_kobo)" :disabled="busy || redirecting" @paid="refreshOrder" />
           <section
             v-if="pending && !paid"
             class="cz4-panel cz4-enter"

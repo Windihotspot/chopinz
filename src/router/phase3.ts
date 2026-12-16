@@ -1,9 +1,7 @@
 import type { RouteRecordRaw } from 'vue-router'
 import { fulfilmentCustomerRoutes } from './fulfilment'
 import { financeCustomerRoutes } from './finance'
-import {
-  marketingCustomerRoutes
-} from './marketing'
+import { marketingCustomerRoutes } from './marketing'
 export const phase3Routes: RouteRecordRaw[] = [
   {
     path: '/',
@@ -76,7 +74,27 @@ export const phase3Routes: RouteRecordRaw[] = [
         children: [
           ...fulfilmentCustomerRoutes,
           ...financeCustomerRoutes,
-           ...marketingCustomerRoutes,
+          ...marketingCustomerRoutes,
+          {
+            path: 'wallet',
+            name: 'customer-wallet',
+            component: () => import('@/pages/wallet/Wallet.vue'),
+            meta: {
+              requiresAuth: true,
+              customer: true,
+              title: 'My Wallet'
+            }
+          },
+          {
+            path: 'wallet/funding-result',
+            name: 'wallet-funding-result',
+            component: () => import('@/pages/wallet/Wallet.vue'),
+            meta: {
+              requiresAuth: true,
+              customer: true,
+              title: 'Wallet Funding'
+            }
+          },
           { path: '', redirect: '/account/profile' },
           ...['profile', 'addresses', 'wishlist', 'recently-viewed', 'notifications'].map(
             (kind) => ({

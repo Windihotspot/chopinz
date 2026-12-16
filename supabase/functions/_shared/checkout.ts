@@ -53,7 +53,7 @@ async function hmac(key: string, raw: string, algorithm: string) {
   )
   return new Uint8Array(await crypto.subtle.sign('HMAC', k, new TextEncoder().encode(raw)))
 }
-async function verify(p: string, ref: string, id?: string) {
+export async function verify(p: string, ref: string, id?: string) {
   const d = await request(
     p,
     p === 'paystack'
@@ -70,13 +70,16 @@ async function verify(p: string, ref: string, id?: string) {
   if (!Number.isSafeInteger(amount) || amount <= 0 || !d.id)
     throw new HttpError(502, 'Invalid gateway response')
   return checked(
-    await getAdminClient().rpc('checkout_settle', {
-      p_provider: p,
-      p_reference: ref,
-      p_gateway_id: String(d.id),
-      p_amount: amount,
-      p_currency: d.currency
-    })
+    await getAdminClient().rpc(
+      ref.startsWith('CZW-') ? 'wallet_credit_funding' : 'checkout_settle',
+      {
+        p_provider: p,
+        p_reference: ref,
+        p_gateway_id: String(d.id),
+        p_amount: amount,
+        p_currency: d.currency
+      }
+    )
   )
 }
 export function checkout(endpoint: string) {
@@ -118,7 +121,17 @@ export function checkout(endpoint: string) {
             .eq('provider_reference', ref)
             .maybeSingle()
         )
-        if (known) await verify(p, ref, d.id ? String(d.id) : undefined)
+        const funding =
+          ref.startsWith('CZW-') &&
+          checked(
+            await db
+              .from('wallet_funding_requests')
+              .select('reference')
+              .eq('provider', p)
+              .eq('reference', ref)
+              .maybeSingle()
+          )
+        if (known || funding) await verify(p, ref, d.id ? String(d.id) : undefined)
       }
       return reply(cors, { received: true })
     }
@@ -130,7 +143,7 @@ export function checkout(endpoint: string) {
             .from('payment_providers')
             .select('code,name,priority')
             .eq('enabled', true)
-            .in('code', ['paystack', 'flutterwave'])
+            .in('code', ['paystack', 'flutterwave', 'wallet'])
             .order('priority')
         )
       })
